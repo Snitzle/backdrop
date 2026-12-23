@@ -255,8 +255,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if let id {
             config.displays[id, default: Config.DisplayConfig()].video = url.path
         } else {
-            config.defaultVideo = url.path
-            for key in config.displays.keys { config.displays[key]?.video = nil }
+            config.chooseForAll(url)
         }
         config.save()
         applyAssignments()

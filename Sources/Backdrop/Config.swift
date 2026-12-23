@@ -61,6 +61,36 @@ struct Config: Codable {
         }
     }
 
+    mutating func chooseForAll(_ url: URL) {
+        defaultVideo = url.path
+        for id in displays.keys {
+            guard let previous = displays[id]?.video else { continue }
+            displays[id]?.video = Self.variant(of: url, matching: previous)?.path
+        }
+    }
+
+    /// Carry over only the resolution, never the old animation or its directory.
+    private static func variant(of selected: URL, matching previous: String) -> URL? {
+        func split(_ url: URL) -> (base: String, size: String)? {
+            let stem = url.deletingPathExtension().lastPathComponent
+            guard let dash = stem.lastIndex(of: "-"), dash != stem.startIndex else { return nil }
+            let size = stem[stem.index(after: dash)...]
+            let dimensions = size.split(separator: "x", omittingEmptySubsequences: false)
+            guard dimensions.count == 2, dimensions.allSatisfy({ (Int($0) ?? 0) > 0 }) else { return nil }
+            return (String(stem[..<dash]), String(size))
+        }
+
+        guard let choice = split(selected), let prior = split(URL(fileURLWithPath: previous)) else {
+            return nil
+        }
+        let file = "\(choice.base)-\(prior.size).\(selected.pathExtension)"
+        let sibling = selected.deletingLastPathComponent().appendingPathComponent(file)
+        var isDirectory: ObjCBool = false
+        guard FileManager.default.fileExists(atPath: sibling.path, isDirectory: &isDirectory),
+              !isDirectory.boolValue, FileManager.default.isReadableFile(atPath: sibling.path) else { return nil }
+        return sibling
+    }
+
     /// The video file a display should show, or nil if none is set or the file is missing.
     func video(forDisplay uuid: String) -> URL? {
         guard let path = displays[uuid]?.video ?? defaultVideo, !path.isEmpty else { return nil }

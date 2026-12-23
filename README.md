@@ -21,7 +21,7 @@ On first launch, it asks for a video if none is configured. Quit any other live 
 
 The menu bar icon opens:
 - Pause or Resume
-- Choose Video for All Displays…
+- Choose Video for All Displays… keeps each override’s resolution if the selected video has a matching file in the same folder (for example, `maze-1920x1080.mp4` and `maze-2560x1440.mp4`). Otherwise that display uses the selected file. Use **Displays → Use Default Video** to remove an override.
 - Displays: choose a video for one display, or switch it back to the default
 - Pause on Battery
 - Pause in Low Power Mode
