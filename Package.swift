@@ -2,10 +2,10 @@
 import PackageDescription
 
 let package = Package(
-    name: "Backdrop",
+    name: "Underplay",
     platforms: [.macOS(.v14)],
     targets: [
-        .executableTarget(name: "Backdrop", path: "Sources/Backdrop"),
-        .testTarget(name: "BackdropTests", dependencies: ["Backdrop"])
+        .executableTarget(name: "Underplay", path: "Sources/Underplay"),
+        .testTarget(name: "UnderplayTests", dependencies: ["Underplay"])
     ]
 )

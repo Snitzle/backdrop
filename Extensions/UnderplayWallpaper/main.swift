@@ -1,4 +1,4 @@
-// BackdropWallpaper: a system wallpaper extension (com.apple.wallpaper).
+// UnderplayWallpaper: a system wallpaper extension (com.apple.wallpaper).
 //
 // macOS draws the desktop and the lock screen from whichever wallpaper extension is
 // selected in System Settings > Wallpaper; WallpaperAgent hosts it. This extension
@@ -7,7 +7,7 @@
 // same type Apple's Aerials use), declared in PrivateSDK/.
 //
 // Logs at error level so they persist in the unified log:
-//   /usr/bin/log show --last 10m --predicate 'subsystem == "local.backdrop.wallpaper"'
+//   /usr/bin/log show --last 10m --predicate 'subsystem == "local.underplay.wallpaper"'
 
 import AppKit
 import AVFoundation
@@ -17,10 +17,10 @@ import os
 import WallpaperExtensionKit
 import WallpaperTypes
 
-private let log = Logger(subsystem: "local.backdrop.wallpaper", category: "extension")
+private let log = Logger(subsystem: "local.underplay.wallpaper", category: "extension")
 
 @main
-struct BackdropWallpaper: WallpaperExtension, WallpaperExtensionSettingsProvider {
+struct UnderplayWallpaper: WallpaperExtension, WallpaperExtensionSettingsProvider {
     init() {
         log.error("launched pid=\(getpid(), privacy: .public)")
     }
@@ -43,8 +43,8 @@ struct BackdropWallpaper: WallpaperExtension, WallpaperExtensionSettingsProvider
                 options: { [] }))
         }
         let group = WallpaperSettingsGroup(
-            id: .init("local.backdrop.videos"),
-            localizedName: "Backdrop",
+            id: .init("local.underplay.videos"),
+            localizedName: "Underplay",
             systemImageName: "play.rectangle",
             items: items)
         return WallpaperSettingsViewModel(groups: [group], refreshPolicy: .default)

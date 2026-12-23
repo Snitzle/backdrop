@@ -1,6 +1,6 @@
 import Foundation
 import XCTest
-@testable import Backdrop
+@testable import Underplay
 
 final class ConfigTests: XCTestCase {
     func testChooseForAllKeepsSizesAndSwitchesEveryDisplayToNewAnimation() throws {

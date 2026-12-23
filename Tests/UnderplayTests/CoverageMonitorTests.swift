@@ -1,7 +1,7 @@
 import CoreGraphics
 import Foundation
 import XCTest
-@testable import Backdrop
+@testable import Underplay
 
 final class CoverageMonitorTests: XCTestCase {
     private let display = CGRect(x: -2646, y: -1440, width: 2560, height: 1440)

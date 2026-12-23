@@ -2,10 +2,10 @@ import Foundation
 import os
 
 enum Log {
-    static let app = Logger(subsystem: "local.backdrop", category: "app")
+    static let app = Logger(subsystem: "local.underplay", category: "app")
 }
 
-/// User settings, stored as JSON at ~/Library/Application Support/Backdrop/config.json.
+/// User settings, stored as JSON at ~/Library/Application Support/Underplay/config.json.
 /// Every key is optional so the file can be edited by hand.
 struct Config: Codable {
     struct DisplayConfig: Codable {
@@ -37,7 +37,7 @@ struct Config: Codable {
 
     static var directory: URL {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("Backdrop", isDirectory: true)
+            .appendingPathComponent("Underplay", isDirectory: true)
     }
 
     static var fileURL: URL { directory.appendingPathComponent("config.json") }

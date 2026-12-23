@@ -3,7 +3,7 @@
 //
 // Hand-written partial interface for Apple's private WallpaperTypes framework
 // (/System/Library/PrivateFrameworks/WallpaperTypes.framework).
-// Declares only what Backdrop uses. Every name, label and type here was read from the
+// Declares only what Underplay uses. Every name, label and type here was read from the
 // framework's exported Swift symbols; they must match exactly, because callers bind by
 // mangled name. The framework is built with library evolution, so types are resilient
 // and their layouts are never assumed here.
@@ -15,10 +15,10 @@ public struct WallpaperSettingsViewModel {
   // An @objc enum: stored and passed as its raw Int (8 bytes, no extra inhabitants), which is
   // why init(rawValue:) returns the value plus a separate nil flag. Raw values 0 and 1 are the
   // only valid ones (from disassembling init(rawValue:)). Real case names are not exported;
-  // Backdrop only receives this value and never switches on it.
+  // Underplay only receives this value and never switches on it.
   @objc public enum ContentType : Swift.Int {
-    case _backdropCase0
-    case _backdropCase1
+    case _underplayCase0
+    case _underplayCase1
     public init?(rawValue: Swift.Int)
     public typealias RawValue = Swift.Int
     public var rawValue: Swift.Int {
