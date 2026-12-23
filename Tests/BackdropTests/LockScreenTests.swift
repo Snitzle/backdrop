@@ -9,15 +9,22 @@ final class LockScreenTests: XCTestCase {
             format: .binary, options: 0)
     }
 
-    func testRestartsOnlyWhenSelectedExtensionIsNotRunning() throws {
+    private let app = "/Applications/Backdrop.app"
+    private let binary = "/Contents/Extensions/BackdropWallpaper.appex/Contents/MacOS/BackdropWallpaper"
+
+    func testRestartsUnlessThisAppsExtensionIsRunning() throws {
         let selected = try settings(provider: "local.backdrop.wallpaper")
-        XCTAssertTrue(LockScreen.needsRestart(settings: selected, extensionRunning: false))
-        XCTAssertFalse(LockScreen.needsRestart(settings: selected, extensionRunning: true))
+        func restarts(_ running: [String]) -> Bool {
+            LockScreen.needsRestart(settings: selected, runningPaths: running, app: app)
+        }
+        XCTAssertTrue(restarts(["/sbin/launchd"]))
+        XCTAssertFalse(restarts(["/sbin/launchd", app + binary]))
+        XCTAssertTrue(restarts(["/Old/Backdrop.app" + binary]), "left over from a replaced copy")
     }
 
     func testLeavesOtherWallpapersAlone() throws {
         let other = try settings(provider: "com.apple.wallpaper.choice.image")
-        XCTAssertFalse(LockScreen.needsRestart(settings: other, extensionRunning: false))
-        XCTAssertFalse(LockScreen.needsRestart(settings: nil, extensionRunning: false))
+        XCTAssertFalse(LockScreen.needsRestart(settings: other, runningPaths: [], app: app))
+        XCTAssertFalse(LockScreen.needsRestart(settings: nil, runningPaths: [], app: app))
     }
 }

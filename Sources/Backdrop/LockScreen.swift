@@ -6,7 +6,8 @@ import os
 ///
 /// macOS draws the lock screen through Backdrop's wallpaper extension. Launching Backdrop can
 /// make macOS register the app again, which kills that extension, and WallpaperAgent doesn't
-/// start it again: the lock screen stays black. A restarted WallpaperAgent does.
+/// start it again: the lock screen stays black. After an update, the extension from the
+/// replaced copy can also keep running. A restarted WallpaperAgent fixes both.
 enum LockScreen {
     static let provider = "local.backdrop.wallpaper"
     private static let log = Logger(subsystem: "local.backdrop", category: "lockscreen")
@@ -17,19 +18,25 @@ enum LockScreen {
     static func restoreAfterLaunch() {
         DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + 3) {
             let paths = runningPaths()
-            let running = paths.values.contains { $0.hasSuffix("/BackdropWallpaper.appex/Contents/MacOS/BackdropWallpaper") }
-            guard needsRestart(settings: try? Data(contentsOf: store), extensionRunning: running) else { return }
+            guard needsRestart(settings: try? Data(contentsOf: store), runningPaths: Array(paths.values), app: appPath) else { return }
             for (pid, path) in paths where path == "/System/Library/CoreServices/WallpaperAgent.app/Contents/MacOS/WallpaperAgent" {
-                log.notice("Wallpaper extension is selected but not running; restarting WallpaperAgent")
+                log.notice("This app's wallpaper extension is selected but not running; restarting WallpaperAgent")
                 kill(pid, SIGTERM)  // launchd starts it again
             }
         }
     }
 
-    /// Only when Backdrop is chosen in System Settings > Wallpaper and nothing is drawing it.
-    static func needsRestart(settings: Data?, extensionRunning: Bool) -> Bool {
-        guard !extensionRunning, let settings else { return false }
-        return settings.range(of: Data(provider.utf8)) != nil
+    /// Only when Backdrop is chosen in System Settings > Wallpaper and this copy of the app isn't drawing it.
+    static func needsRestart(settings: Data?, runningPaths: [String], app: String) -> Bool {
+        guard let settings, settings.range(of: Data(provider.utf8)) != nil else { return false }
+        return !runningPaths.contains(app + "/Contents/Extensions/BackdropWallpaper.appex/Contents/MacOS/BackdropWallpaper")
+    }
+
+    /// Without symlinks, as the kernel reports process paths.
+    private static var appPath: String {
+        guard let resolved = realpath(Bundle.main.bundlePath, nil) else { return Bundle.main.bundlePath }
+        defer { free(resolved) }
+        return String(cString: resolved)
     }
 
     /// Executable paths of this user's processes.
