@@ -1,37 +1,73 @@
+<p align="center">
+  <img src="docs/hero.svg" width="100%" alt="One looping video plays on three monitors and a MacBook. App windows cover the displays and the video pauses. The windows move away and it plays again.">
+</p>
+
 # Backdrop
 
-A menu bar app that plays looping videos as your desktop wallpaper on every display, using as little power as possible.
+**Live video wallpaper for every display on your Mac, and for the lock screen. When your windows cover it, it stops.**
 
-## How it stays cheap
+[Install](#install) · [Lock screen](#lock-screen) · [Settings](#settings) · [Good to know](#good-to-know) · [Development](docs/development.md)
 
-- **One decoder per video.** Every display showing the same video shares one `AVQueuePlayer` and `AVPlayerLooper`. Four displays still means one hardware decode.
-- **Plays only when someone can see it.** A player pauses when none of its displays are visible: covered by full-screen apps, at least 90% covered by other windows (optional), displays asleep, screen locked, another user active, Mac running hot, Low Power Mode, or on battery (optional).
-- **No extras.** There is no gallery, no network code, no audio output (players are muted), and no SwiftUI window kept alive.
+## What you get
 
-## Build and run
+- **Every display.** Play one video everywhere or choose one per display. Each display keeps its video when you unplug it or restart.
+- **The right size for each screen.** Keep `sea-1920x1080.mp4` and `sea-2560x1440.mp4` in one folder, and each display stays on its own size when you change video.
+- **The lock screen too.** Your video keeps playing when you lock your Mac.
+- **No wasted work.** Video pauses behind your windows, in full-screen apps, when displays sleep, in Low Power Mode and when your Mac runs hot. It can pause on battery too.
+- **Nothing extra.** No account, no network code, no sound and no third-party packages. The app is under 500 KB.
+
+## What it costs to run
+
+Four displays, two videos (1440p and 1080p) and the same windows open, on an M1 Max. Figures are shares of one CPU core.
+
+| | Playing | Covered by windows |
+|---|---|---|
+| Backdrop and its video decoder | 9–10% | **0.2%** |
+| WindowServer, which draws everything on screen | 49–54% | **8–13%** |
+
+## Install
+
+You need a Mac with Apple silicon, and Xcode. There's no ready-made download yet, so you build it yourself:
 
 ```bash
-./make-app.sh                 # builds build/Backdrop.app (ad-hoc signed)
-open build/Backdrop.app
+git clone https://github.com/Snitzle/backdrop.git
+cd backdrop
+./make-app.sh
+ditto build/Backdrop.app ~/Applications/Backdrop.app
+open ~/Applications/Backdrop.app
 ```
 
-On first launch, it asks for a video if none is configured. Quit any other live wallpaper app first, because both would draw at desktop level.
+Backdrop asks for a video the first time it opens, then lives in your menu bar. Quit any other live wallpaper app first.
 
-## Menu
+It's built and tested on macOS 27. The lock screen needs macOS 26 or later, and older versions are untested.
 
-The menu bar icon opens:
-- Pause or Resume
-- Choose Video for All Displays… keeps each override’s resolution if the selected video has a matching file in the same folder (for example, `maze-1920x1080.mp4` and `maze-2560x1440.mp4`). Otherwise that display uses the selected file. Use **Displays → Use Default Video** to remove an override.
-- Displays: choose a video for one display, or switch it back to the default
-- Pause When Covered by Windows
-- Pause on Battery
-- Pause in Low Power Mode
-- Open at Login
-- Show Config File and Reload Config
+## Lock screen
 
-## Config
+1. Put your videos in `~/Movies/Wallpapers`.
+2. Open **System Settings → Wallpaper**.
+3. Choose a video under **Backdrop** for each display.
 
-`~/Library/Application Support/Backdrop/config.json`
+The lock screen video is separate from the one you choose in the menu bar.
+
+## Settings
+
+Everything is in the menu bar icon:
+
+| Menu item | What it does |
+|---|---|
+| **Choose Video for All Displays…** | Changes the video everywhere and keeps each display's size when a matching file exists |
+| **Displays** | Sets a video for one display, or puts it back on the default |
+| **Pause When Covered by Windows** | Pauses a video when windows hide at least 90% of every display using it |
+| **Pause on Battery** | Off unless you turn it on |
+| **Pause in Low Power Mode** | On unless you turn it off |
+| **Open at Login** | Starts Backdrop with your Mac |
+
+<details>
+<summary><b>Edit the config file instead</b></summary>
+
+<br>
+
+Choose **Show Config File** to find `~/Library/Application Support/Backdrop/config.json`, then **Reload Config** after you edit it.
 
 ```json
 {
@@ -46,54 +82,12 @@ The menu bar icon opens:
 }
 ```
 
-Displays are keyed by UUID, so each display keeps its video after reconnects and reboots. The app fills in `name` for you. After editing the file by hand, use **Reload Config**.
+Backdrop fills in each display's UUID and name for you.
 
-## The spike
+</details>
 
-`spike/` is the benchmark that chose the playback design. It plays one video on every display three ways and reports CPU, memory and decoder count for each:
+## Good to know
 
-- `perscreen`: one player per display
-- `shared`: one AVPlayer shared by every display's layer
-- `fanout`: one AVAssetReader decode, frames handed to every layer as IOSurfaces
-
-```bash
-cd spike && ./bench.sh /path/to/video.mp4
-```
-
-Measured on an M1 Max with 4 displays and a 4K H.264 clip:
-
-| Strategy | App CPU | Footprint | Decoders |
-|---|---|---|---|
-| One player per display | 4.6% | 52 MB | 4 |
-| Shared AVPlayer | 2.0% | 26 MB | 1 |
-| IOSurface fan-out | 2.4% | 23 MB | 1 |
-
-The shared player decodes once for all displays and is the simplest, so Backdrop uses it.
-
-## Debugging
-
-To log every visibility change:
-
-```bash
-BACKDROP_DEBUG=1 build/Backdrop.app/Contents/MacOS/Backdrop
-```
-
-## Lock screen
-
-App windows can't appear on the lock screen, so macOS draws it through the extension in `Extensions/BackdropWallpaper`. Choose its video in **System Settings → Wallpaper → Backdrop**. That choice is separate from the menu bar app's.
-
-- The extension suspends Apple's video player around each lock and unlock. Without that, ordinary videos break the player at the first unlock and later lock screens are black.
-- Launching Backdrop can stop the extension. Backdrop checks 3 seconds after launch and restarts macOS's `WallpaperAgent` if needed.
-
-To test lock and unlock without locking the Mac (about 40 seconds):
-
-```bash
-./test-lock-cycle.sh /path/to/video.mp4            # the extension's player
-./test-lock-cycle.sh /path/to/video.mp4 original   # Apple's player alone: expected to fail
-```
-
-## Known limitations
-
-- While windows cover a display, the sliver of wallpaper still showing, such as behind the menu bar, is a frozen frame.
-- macOS doesn't say when a window has a see-through background, so a large one counts as covering. If the video freezes behind one, turn off **Pause When Covered by Windows**.
-- The lock screen uses Apple's private wallpaper extension API, so a macOS update could break it.
+- While windows cover a display, any wallpaper still showing, such as behind the menu bar, is a frozen frame.
+- macOS doesn't say when a window has a see-through background. If the video freezes behind one, turn off **Pause When Covered by Windows**.
+- The lock screen uses a private Apple API, so a macOS update could break it.
