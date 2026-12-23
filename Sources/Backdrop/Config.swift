@@ -20,6 +20,7 @@ struct Config: Codable {
     var displays: [String: DisplayConfig] = [:]
     var pauseOnBattery = false
     var pauseInLowPowerMode = true
+    var pauseWhenCovered = true
     var manuallyPaused = false
 
     init() {}
@@ -30,6 +31,7 @@ struct Config: Codable {
         displays = try c.decodeIfPresent([String: DisplayConfig].self, forKey: .displays) ?? [:]
         pauseOnBattery = try c.decodeIfPresent(Bool.self, forKey: .pauseOnBattery) ?? false
         pauseInLowPowerMode = try c.decodeIfPresent(Bool.self, forKey: .pauseInLowPowerMode) ?? true
+        pauseWhenCovered = try c.decodeIfPresent(Bool.self, forKey: .pauseWhenCovered) ?? true
         manuallyPaused = try c.decodeIfPresent(Bool.self, forKey: .manuallyPaused) ?? false
     }
 

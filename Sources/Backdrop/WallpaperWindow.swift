@@ -19,11 +19,15 @@ extension NSScreen {
 /// above the system wallpaper, below desktop icons, on every Space.
 final class WallpaperWindow: NSWindow {
     let displayUUID: String
+    private(set) var displayID: CGDirectDisplayID?
+    /// Set by AppController: app windows hide nearly all of this display's wallpaper.
+    var isCovered = false
     let playerLayer = AVPlayerLayer()
     var onOcclusionChange: (() -> Void)?
 
     init(screen: NSScreen) {
         displayUUID = screen.displayUUID
+        displayID = screen.displayID
         super.init(contentRect: screen.frame, styleMask: .borderless, backing: .buffered, defer: false)
         setFrame(screen.frame, display: false)
         level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.desktopWindow)))
@@ -52,11 +56,12 @@ final class WallpaperWindow: NSWindow {
         orderFrontRegardless()
     }
 
-    /// True when any part of this window can be seen (not covered by full-screen
-    /// apps or maximised windows, and its display is awake).
-    var isShowing: Bool { occlusionState.contains(.visible) }
+    /// True when enough of this window can be seen to be worth playing: its display is
+    /// awake, with no full-screen app, and it isn't covered by other windows.
+    var isShowing: Bool { occlusionState.contains(.visible) && !isCovered }
 
     func move(to screen: NSScreen) {
+        displayID = screen.displayID
         setFrame(screen.frame, display: true)
     }
 

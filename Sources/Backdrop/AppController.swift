@@ -6,6 +6,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var config = Config.load()
     private let pool = PlayerPool()
     private let power = PowerPolicy()
+    private let coverage = CoverageMonitor()
     private var windows: [String: WallpaperWindow] = [:]
     private var screenOrder: [String] = []
     private var statusItem: NSStatusItem!
@@ -17,6 +18,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         applyPowerSettings()
         power.onChange = { [weak self] in self?.refreshPlayback() }
+        coverage.onChange = { [weak self] in self?.refreshPlayback() }
 
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         let menu = NSMenu()
@@ -99,6 +101,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func refreshPlayback() {
         let reason = power.pauseReason
+        updateCoverage(watching: reason == nil && config.pauseWhenCovered)
         let (playing, total) = pool.updatePlayback(allowed: reason == nil)
         let status: String
         if total == 0 {
@@ -120,6 +123,14 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
             lastStatus = status
             Log.app.info("\(status, privacy: .public)")
             fputs("[backdrop] \(status)\n", stderr)
+        }
+    }
+
+    private func updateCoverage(watching: Bool) {
+        let ids = watching ? windows.values.compactMap(\.displayID) : []
+        coverage.watch(Dictionary(ids.map { ($0, CGDisplayBounds($0)) }, uniquingKeysWith: { first, _ in first }))
+        for window in windows.values {
+            window.isCovered = window.displayID.map(coverage.covered.contains) ?? false
         }
     }
 
@@ -158,6 +169,9 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(displaysItem)
         menu.addItem(.separator())
 
+        let covered = item("Pause When Covered by Windows", #selector(toggleCovered))
+        covered.state = config.pauseWhenCovered ? .on : .off
+        menu.addItem(covered)
         let battery = item("Pause on Battery", #selector(toggleBattery))
         battery.state = config.pauseOnBattery ? .on : .off
         menu.addItem(battery)
@@ -183,6 +197,11 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc private func togglePause() {
         config.manuallyPaused.toggle()
+        saveAndApply()
+    }
+
+    @objc private func toggleCovered() {
+        config.pauseWhenCovered.toggle()
         saveAndApply()
     }
 
