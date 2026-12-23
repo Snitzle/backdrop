@@ -5,6 +5,7 @@ let package = Package(
     name: "Backdrop",
     platforms: [.macOS(.v14)],
     targets: [
-        .executableTarget(name: "Backdrop", path: "Sources/Backdrop")
+        .executableTarget(name: "Backdrop", path: "Sources/Backdrop"),
+        .testTarget(name: "BackdropTests", dependencies: ["Backdrop"])
     ]
 )

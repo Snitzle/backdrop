@@ -1,0 +1,142 @@
+// swift-interface-format-version: 1.0
+// swift-module-flags: -target arm64-apple-macos26.0 -enable-library-evolution -swift-version 5 -enforce-exclusivity=checked -module-name WallpaperExtensionKit
+//
+// Hand-written partial interface for Apple's private WallpaperExtensionKit framework
+// (/System/Library/PrivateFrameworks/WallpaperExtensionKit.framework), the toolkit
+// Apple's own wallpapers (Aerials, Sonoma, ...) are built on.
+// Declares only what Backdrop uses; names, labels and types were read from the
+// framework's exported Swift symbols and must match exactly. Protocols here are
+// resilient and not class-bound (checked from their protocol descriptors at runtime).
+import CoreGraphics
+import ExtensionFoundation
+import Foundation
+import QuartzCore
+import Swift
+import WallpaperTypes
+import _Concurrency
+
+public protocol Wallpaper {
+  var layer: QuartzCore.CALayer { get }
+  func update(request: WallpaperExtensionKit.WallpaperUpdateRequest) async
+  func snapshot() async throws -> WallpaperExtensionKit.WallpaperSnapshot
+  func invalidate()
+}
+
+public protocol WallpaperHostProxy {
+  func ping() async
+  func invalidateSnapshots() async throws
+  func requestReadOnlyAccess(to url: Foundation.URL) async throws -> WallpaperExtensionKit.SecurityScopedURLAccessToken
+}
+extension WallpaperExtensionKit.WallpaperHostProxy {
+  public func ping() async
+  public func requestReadOnlyAccess(to url: Foundation.URL) async throws -> WallpaperExtensionKit.SecurityScopedURLAccessToken
+}
+
+public struct SecurityScopedURLAccessToken {
+}
+
+public struct WallpaperSnapshot {
+}
+
+// The three enums below export no "enum case" symbols, so clients use their raw layout
+// (@frozen). One byte each; case names and order were read from the runtime metadata.
+@frozen public enum WallpaperPresentationMode {
+  case `default`
+  case locked
+  case idle
+}
+
+@frozen public enum WallpaperActivityState {
+  case active
+  case suspended
+}
+
+@frozen public enum WallpaperSystemAppearance {
+  case light
+  case dark
+}
+
+public struct WallpaperDestination {
+  public init(size: CoreFoundation.CGSize, colorSpace: CoreGraphics.CGColorSpace, scaleFactor: CoreFoundation.CGFloat, directDisplayID: Swift.UInt32?)
+}
+
+public struct WallpaperDescriptor {
+  public init(files: [Foundation.URL], configuration: Foundation.Data, optionValues: WallpaperTypes.WallpaperChoiceOptionValues?)
+  public var configuration: Foundation.Data {
+    get
+  }
+}
+
+public struct WallpaperCreationRequest {
+  public init(descriptor: WallpaperExtensionKit.WallpaperDescriptor, cacheDirectory: Foundation.URL?, destination: WallpaperExtensionKit.WallpaperDestination, isPreview: Swift.Bool, presentationMode: WallpaperExtensionKit.WallpaperPresentationMode, activityState: WallpaperExtensionKit.WallpaperActivityState, systemAppearance: WallpaperExtensionKit.WallpaperSystemAppearance, debugBackgrounds: Swift.Bool)
+  public var descriptor: WallpaperExtensionKit.WallpaperDescriptor {
+    get
+  }
+  public var presentationMode: WallpaperExtensionKit.WallpaperPresentationMode {
+    get
+  }
+}
+
+public struct WallpaperUpdateRequest {
+  public init(presentationMode: WallpaperExtensionKit.WallpaperPresentationMode, activityState: WallpaperExtensionKit.WallpaperActivityState, systemAppearance: WallpaperExtensionKit.WallpaperSystemAppearance, destination: WallpaperExtensionKit.WallpaperDestination, debugBackgrounds: Swift.Bool)
+  public var presentationMode: WallpaperExtensionKit.WallpaperPresentationMode {
+    get
+  }
+  public var systemAppearance: WallpaperExtensionKit.WallpaperSystemAppearance {
+    get
+  }
+  public var destination: WallpaperExtensionKit.WallpaperDestination {
+    get
+  }
+  public var debugBackgrounds: Swift.Bool {
+    get
+  }
+}
+
+public struct Video {
+  public init(url: Foundation.URL)
+}
+
+public struct VideoWallpaperConfiguration {
+  public init(videos: [WallpaperExtensionKit.Video])
+  public func encode() throws -> Foundation.Data
+  public static func decode(_ data: Foundation.Data) throws -> WallpaperExtensionKit.VideoWallpaperConfiguration
+}
+
+public class VideoWallpaper {
+  public init(request: WallpaperExtensionKit.WallpaperCreationRequest, host: any WallpaperExtensionKit.WallpaperHostProxy, configuration: WallpaperExtensionKit.VideoWallpaperConfiguration, shouldLoop: Swift.Bool) async throws
+  // Final: the framework exports no dispatch thunks for these.
+  final public var layer: QuartzCore.CALayer {
+    get
+  }
+  final public func update(request: WallpaperExtensionKit.WallpaperUpdateRequest) async
+  final public func snapshot() async throws -> WallpaperExtensionKit.WallpaperSnapshot
+  final public func invalidate()
+}
+extension WallpaperExtensionKit.VideoWallpaper : WallpaperExtensionKit.Wallpaper {}
+
+public protocol WallpaperExtension : ExtensionFoundation.AppExtension {
+  func makeWallpaper(request: WallpaperExtensionKit.WallpaperCreationRequest, host: any WallpaperExtensionKit.WallpaperHostProxy) async throws -> any WallpaperExtensionKit.Wallpaper
+}
+extension WallpaperExtensionKit.WallpaperExtension {
+  // Supplies the host connection handling for the com.apple.wallpaper extension point.
+  @preconcurrency @_Concurrency.MainActor public var configuration: some ExtensionFoundation.AppExtensionConfiguration {
+    get
+  }
+}
+
+public protocol WallpaperExtensionSettingsProvider {
+  func settingsViewModel(for contentType: WallpaperTypes.WallpaperSettingsViewModel.ContentType) async throws -> WallpaperTypes.WallpaperSettingsViewModel
+  var settingsViewModelUpdates: (any _Concurrency.AsyncSequence<Swift.Set<WallpaperTypes.WallpaperSettingsViewModel.ContentType>, Swift.Never>)? {
+    get
+  }
+  func invokeContextMenuAction(menuItemID: WallpaperTypes.ContextMenuItem.ID, groupItemID: WallpaperTypes.WallpaperSettingsItem.ID) async throws
+  func didHandleExternalSettingsViewModelUpdate()
+}
+extension WallpaperExtensionKit.WallpaperExtensionSettingsProvider {
+  public var settingsViewModelUpdates: (any _Concurrency.AsyncSequence<Swift.Set<WallpaperTypes.WallpaperSettingsViewModel.ContentType>, Swift.Never>)? {
+    get
+  }
+  public func invokeContextMenuAction(menuItemID: WallpaperTypes.ContextMenuItem.ID, groupItemID: WallpaperTypes.WallpaperSettingsItem.ID) async throws
+  public func didHandleExternalSettingsViewModelUpdate()
+}
