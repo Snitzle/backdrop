@@ -76,7 +76,21 @@ To log every visibility change:
 BACKDROP_DEBUG=1 build/Backdrop.app/Contents/MacOS/Backdrop
 ```
 
+## Lock screen
+
+App windows can't appear on the lock screen, so macOS draws it through the extension in `Extensions/BackdropWallpaper`. Choose its video in **System Settings → Wallpaper → Backdrop**. That choice is separate from the menu bar app's.
+
+- The extension suspends Apple's video player around each lock and unlock. Without that, ordinary videos break the player at the first unlock and later lock screens are black.
+- Launching Backdrop can stop the extension. Backdrop checks 3 seconds after launch and restarts macOS's `WallpaperAgent` if needed.
+
+To test lock and unlock without locking the Mac (about 40 seconds):
+
+```bash
+./test-lock-cycle.sh /path/to/video.mp4            # the extension's player
+./test-lock-cycle.sh /path/to/video.mp4 original   # Apple's player alone: expected to fail
+```
+
 ## Known limitations
 
 - A maximised (not full-screen) window doesn't count as covering a display, because the menu bar strip stays visible above it. Playback continues on that display. Full-screen apps, display sleep and fully covered displays do pause it.
-- No lock screen integration. Apple's wallpaper extension point isn't a confirmed public API.
+- The lock screen uses Apple's private wallpaper extension API, so a macOS update could break it.

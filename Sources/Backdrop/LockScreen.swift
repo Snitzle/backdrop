@@ -1,0 +1,50 @@
+import Darwin
+import Foundation
+import os
+
+/// Keeps the lock screen's video alive when Backdrop starts.
+///
+/// macOS draws the lock screen through Backdrop's wallpaper extension. Launching Backdrop can
+/// make macOS register the app again, which kills that extension, and WallpaperAgent doesn't
+/// start it again: the lock screen stays black. A restarted WallpaperAgent does.
+enum LockScreen {
+    static let provider = "local.backdrop.wallpaper"
+    private static let log = Logger(subsystem: "local.backdrop", category: "lockscreen")
+    private static let store = FileManager.default.homeDirectoryForCurrentUser
+        .appendingPathComponent("Library/Application Support/com.apple.wallpaper/Store/Index.plist")
+
+    /// Call once at launch. Waits for macOS to finish registering the app first.
+    static func restoreAfterLaunch() {
+        DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + 3) {
+            let paths = runningPaths()
+            let running = paths.values.contains { $0.hasSuffix("/BackdropWallpaper.appex/Contents/MacOS/BackdropWallpaper") }
+            guard needsRestart(settings: try? Data(contentsOf: store), extensionRunning: running) else { return }
+            for (pid, path) in paths where path == "/System/Library/CoreServices/WallpaperAgent.app/Contents/MacOS/WallpaperAgent" {
+                log.notice("Wallpaper extension is selected but not running; restarting WallpaperAgent")
+                kill(pid, SIGTERM)  // launchd starts it again
+            }
+        }
+    }
+
+    /// Only when Backdrop is chosen in System Settings > Wallpaper and nothing is drawing it.
+    static func needsRestart(settings: Data?, extensionRunning: Bool) -> Bool {
+        guard !extensionRunning, let settings else { return false }
+        return settings.range(of: Data(provider.utf8)) != nil
+    }
+
+    /// Executable paths of this user's processes.
+    private static func runningPaths() -> [pid_t: String] {
+        var pids = [pid_t](repeating: 0, count: Int(proc_listallpids(nil, 0)) + 64)
+        let count = proc_listallpids(&pids, Int32(pids.count * MemoryLayout<pid_t>.stride))
+        var paths: [pid_t: String] = [:]
+        var buffer = [CChar](repeating: 0, count: 4 * Int(MAXPATHLEN))
+        for pid in pids.prefix(max(0, Int(count))) {
+            var info = proc_bsdshortinfo()
+            let size = Int32(MemoryLayout<proc_bsdshortinfo>.size)
+            guard proc_pidinfo(pid, PROC_PIDT_SHORTBSDINFO, 0, &info, size) == size, info.pbsi_uid == getuid(),
+                  proc_pidpath(pid, &buffer, UInt32(buffer.count)) > 0 else { continue }
+            paths[pid] = String(cString: buffer)
+        }
+        return paths
+    }
+}

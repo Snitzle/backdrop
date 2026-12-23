@@ -28,6 +28,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
             name: NSApplication.didChangeScreenParametersNotification, object: nil)
 
         rebuildDisplays()
+        LockScreen.restoreAfterLaunch()
 
         if config.defaultVideo == nil, config.displays.values.allSatisfy({ $0.video == nil }) {
             DispatchQueue.main.async { self.chooseVideo(forDisplay: nil) }
