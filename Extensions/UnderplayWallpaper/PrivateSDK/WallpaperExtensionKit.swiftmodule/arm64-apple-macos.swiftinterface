@@ -4,7 +4,7 @@
 // Hand-written partial interface for Apple's private WallpaperExtensionKit framework
 // (/System/Library/PrivateFrameworks/WallpaperExtensionKit.framework), the toolkit
 // Apple's own wallpapers (Aerials, Sonoma, ...) are built on.
-// Declares only what Backdrop uses; names, labels and types were read from the
+// Declares only what Underplay uses; names, labels and types were read from the
 // framework's exported Swift symbols and must match exactly. Protocols here are
 // resilient and not class-bound (checked from their protocol descriptors at runtime).
 import CoreGraphics

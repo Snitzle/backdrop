@@ -1,14 +1,14 @@
 # Development
 
 ```bash
-./make-app.sh    # builds and ad-hoc signs build/Backdrop.app
+./make-app.sh    # builds and ad-hoc signs build/Underplay.app
 swift test       # unit tests
 ```
 
 | Folder | What's in it |
 |---|---|
-| `Sources/Backdrop` | The menu bar app |
-| `Extensions/BackdropWallpaper` | The extension macOS uses to draw the lock screen |
+| `Sources/Underplay` | The menu bar app |
+| `Extensions/UnderplayWallpaper` | The extension macOS uses to draw the lock screen |
 | `Extensions/LockCycleTest` | Simulated lock and unlock test |
 | `spike` | The benchmark that chose the playback design |
 
@@ -22,7 +22,7 @@ swift test       # unit tests
 App windows can't appear on the lock screen, so macOS draws it through a wallpaper extension. It uses Apple's private `WallpaperExtensionKit`, declared by hand in `PrivateSDK`.
 
 - The extension suspends Apple's video player around each lock and unlock. Without that, ordinary videos break the player at the first unlock and later lock screens are black.
-- Launching Backdrop can stop the extension. Backdrop checks 3 seconds after launch and restarts macOS's `WallpaperAgent` if needed.
+- Launching Underplay can stop the extension. Underplay checks 3 seconds after launch and restarts macOS's `WallpaperAgent` if needed.
 
 To test lock and unlock without locking the Mac (about 40 seconds):
 
@@ -51,12 +51,12 @@ Measured on an M1 Max with 4 displays and a 4K H.264 clip:
 | Shared AVPlayer | 2.0% | 26 MB | 1 |
 | IOSurface fan-out | 2.4% | 23 MB | 1 |
 
-The shared player decodes once for all displays and is the simplest, so Backdrop uses it.
+The shared player decodes once for all displays and is the simplest, so Underplay uses it.
 
 ## Debugging
 
 To log every visibility change:
 
 ```bash
-BACKDROP_DEBUG=1 build/Backdrop.app/Contents/MacOS/Backdrop
+UNDERPLAY_DEBUG=1 build/Underplay.app/Contents/MacOS/Underplay
 ```

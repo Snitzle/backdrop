@@ -1,24 +1,24 @@
 #!/bin/bash
-# Builds build/Backdrop.app (menu bar only, ad-hoc signed).
+# Builds build/Underplay.app (menu bar only, ad-hoc signed).
 set -euo pipefail
 cd "$(dirname "$0")"
 
 swift build -c release
 
-APP=build/Backdrop.app
+APP=build/Underplay.app
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS"
-cp .build/release/Backdrop "$APP/Contents/MacOS/Backdrop"
+cp .build/release/Underplay "$APP/Contents/MacOS/Underplay"
 
 cat >"$APP/Contents/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-    <key>CFBundleIdentifier</key>        <string>local.backdrop</string>
-    <key>CFBundleName</key>              <string>Backdrop</string>
-    <key>CFBundleDisplayName</key>       <string>Backdrop</string>
-    <key>CFBundleExecutable</key>        <string>Backdrop</string>
+    <key>CFBundleIdentifier</key>        <string>local.underplay</string>
+    <key>CFBundleName</key>              <string>Underplay</string>
+    <key>CFBundleDisplayName</key>       <string>Underplay</string>
+    <key>CFBundleExecutable</key>        <string>Underplay</string>
     <key>CFBundlePackageType</key>       <string>APPL</string>
     <key>CFBundleShortVersionString</key><string>0.1</string>
     <key>CFBundleVersion</key>           <string>1</string>
@@ -29,9 +29,9 @@ cat >"$APP/Contents/Info.plist" <<'PLIST'
 </plist>
 PLIST
 
-# System wallpaper extension: lets macOS draw Backdrop's videos on the desktop and lock screen.
+# System wallpaper extension: lets macOS draw Underplay's videos on the desktop and lock screen.
 # It builds against Apple's private WallpaperExtensionKit/WallpaperTypes frameworks using the
-# hand-written interfaces in Extensions/BackdropWallpaper/PrivateSDK. Link stubs (.tbd) are
+# hand-written interfaces in Extensions/UnderplayWallpaper/PrivateSDK. Link stubs (.tbd) are
 # generated from the frameworks installed on this Mac, so they match the running macOS.
 STUBS=build/stubs
 for fw in WallpaperExtensionKit WallpaperTypes; do
@@ -52,22 +52,22 @@ for fw in WallpaperExtensionKit WallpaperTypes; do
   } > "$dir/$fw.tbd"
 done
 
-EXT="$APP/Contents/Extensions/BackdropWallpaper.appex"
+EXT="$APP/Contents/Extensions/UnderplayWallpaper.appex"
 mkdir -p "$EXT/Contents/MacOS"
-cp Extensions/BackdropWallpaper/Info.plist "$EXT/Contents/Info.plist"
+cp Extensions/UnderplayWallpaper/Info.plist "$EXT/Contents/Info.plist"
 xcrun swiftc -O -parse-as-library -target arm64-apple-macos26 \
-  -I Extensions/BackdropWallpaper/PrivateSDK -F "$STUBS" \
+  -I Extensions/UnderplayWallpaper/PrivateSDK -F "$STUBS" \
   -framework WallpaperExtensionKit -framework WallpaperTypes \
   -framework ExtensionFoundation -framework AVFoundation -framework AppKit \
   -module-cache-path build/module-cache \
   -Xlinker -e -Xlinker _NSExtensionMain \
-  Extensions/BackdropWallpaper/main.swift Extensions/BackdropWallpaper/SteadyVideoWallpaper.swift \
-  -o "$EXT/Contents/MacOS/BackdropWallpaper"
+  Extensions/UnderplayWallpaper/main.swift Extensions/UnderplayWallpaper/SteadyVideoWallpaper.swift \
+  -o "$EXT/Contents/MacOS/UnderplayWallpaper"
 # ^ Entry point NSExtensionMain, as Xcode sets for extension targets (and as Apple's own
 #   wallpaper extensions use): it reads the host's launch arguments, then runs the @main type.
 #   Starting at a plain `main` crashes in ExtensionFoundation before the extension is set up.
 
 # Sign inside-out: the extension (sandboxed, as ExtensionKit requires), then the app.
-codesign --force --sign - --entitlements Extensions/BackdropWallpaper/BackdropWallpaper.entitlements "$EXT"
+codesign --force --sign - --entitlements Extensions/UnderplayWallpaper/UnderplayWallpaper.entitlements "$EXT"
 codesign --force --sign - "$APP"
 echo "Built $APP"

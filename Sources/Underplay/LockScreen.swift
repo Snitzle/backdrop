@@ -2,15 +2,15 @@ import Darwin
 import Foundation
 import os
 
-/// Keeps the lock screen's video alive when Backdrop starts.
+/// Keeps the lock screen's video alive when Underplay starts.
 ///
-/// macOS draws the lock screen through Backdrop's wallpaper extension. Launching Backdrop can
+/// macOS draws the lock screen through Underplay's wallpaper extension. Launching Underplay can
 /// make macOS register the app again, which kills that extension, and WallpaperAgent doesn't
 /// start it again: the lock screen stays black. After an update, the extension from the
 /// replaced copy can also keep running. A restarted WallpaperAgent fixes both.
 enum LockScreen {
-    static let provider = "local.backdrop.wallpaper"
-    private static let log = Logger(subsystem: "local.backdrop", category: "lockscreen")
+    static let provider = "local.underplay.wallpaper"
+    private static let log = Logger(subsystem: "local.underplay", category: "lockscreen")
     private static let store = FileManager.default.homeDirectoryForCurrentUser
         .appendingPathComponent("Library/Application Support/com.apple.wallpaper/Store/Index.plist")
 
@@ -26,10 +26,10 @@ enum LockScreen {
         }
     }
 
-    /// Only when Backdrop is chosen in System Settings > Wallpaper and this copy of the app isn't drawing it.
+    /// Only when Underplay is chosen in System Settings > Wallpaper and this copy of the app isn't drawing it.
     static func needsRestart(settings: Data?, runningPaths: [String], app: String) -> Bool {
         guard let settings, settings.range(of: Data(provider.utf8)) != nil else { return false }
-        return !runningPaths.contains(app + "/Contents/Extensions/BackdropWallpaper.appex/Contents/MacOS/BackdropWallpaper")
+        return !runningPaths.contains(app + "/Contents/Extensions/UnderplayWallpaper.appex/Contents/MacOS/UnderplayWallpaper")
     }
 
     /// Without symlinks, as the kernel reports process paths.

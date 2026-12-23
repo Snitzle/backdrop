@@ -2,9 +2,11 @@
   <img src="docs/hero.svg" width="100%" alt="One looping video plays on three monitors and a MacBook. App windows cover the displays and the video pauses. The windows move away and it plays again.">
 </p>
 
-# Backdrop
+# Underplay
 
-**Live video wallpaper for every display on your Mac, and for the lock screen. When your windows cover it, it stops.**
+**Live video wallpaper for your Mac.**
+
+Pick a video and it plays on every display and on the lock screen. When your windows cover it, it stops.
 
 [Install](#install) · [Lock screen](#lock-screen) · [Settings](#settings) · [Good to know](#good-to-know) · [Development](docs/development.md)
 
@@ -22,7 +24,7 @@ Four displays, two videos (1440p and 1080p) and the same windows open, on an M1 
 
 | | Playing | Covered by windows |
 |---|---|---|
-| Backdrop and its video decoder | 9–10% | **0.2%** |
+| Underplay and its video decoder | 9–10% | **0.2%** |
 | WindowServer, which draws everything on screen | 49–54% | **8–13%** |
 
 ## Install
@@ -30,14 +32,14 @@ Four displays, two videos (1440p and 1080p) and the same windows open, on an M1 
 You need a Mac with Apple silicon, and Xcode. There's no ready-made download yet, so you build it yourself:
 
 ```bash
-git clone https://github.com/Snitzle/backdrop.git
-cd backdrop
+git clone https://github.com/Snitzle/underplay.git
+cd underplay
 ./make-app.sh
-ditto build/Backdrop.app ~/Applications/Backdrop.app
-open ~/Applications/Backdrop.app
+ditto build/Underplay.app ~/Applications/Underplay.app
+open ~/Applications/Underplay.app
 ```
 
-Backdrop asks for a video the first time it opens, then lives in your menu bar. Quit any other live wallpaper app first.
+Underplay asks for a video the first time it opens, then lives in your menu bar. Quit any other live wallpaper app first.
 
 It's built and tested on macOS 27. The lock screen needs macOS 26 or later, and older versions are untested.
 
@@ -45,7 +47,7 @@ It's built and tested on macOS 27. The lock screen needs macOS 26 or later, and 
 
 1. Put your videos in `~/Movies/Wallpapers`.
 2. Open **System Settings → Wallpaper**.
-3. Choose a video under **Backdrop** for each display.
+3. Choose a video under **Underplay** for each display.
 
 The lock screen video is separate from the one you choose in the menu bar.
 
@@ -60,14 +62,14 @@ Everything is in the menu bar icon:
 | **Pause When Covered by Windows** | Pauses a video when windows hide at least 90% of every display using it |
 | **Pause on Battery** | Off unless you turn it on |
 | **Pause in Low Power Mode** | On unless you turn it off |
-| **Open at Login** | Starts Backdrop with your Mac |
+| **Open at Login** | Starts Underplay with your Mac |
 
 <details>
 <summary><b>Edit the config file instead</b></summary>
 
 <br>
 
-Choose **Show Config File** to find `~/Library/Application Support/Backdrop/config.json`, then **Reload Config** after you edit it.
+Choose **Show Config File** to find `~/Library/Application Support/Underplay/config.json`, then **Reload Config** after you edit it.
 
 ```json
 {
@@ -82,7 +84,7 @@ Choose **Show Config File** to find `~/Library/Application Support/Backdrop/conf
 }
 ```
 
-Backdrop fills in each display's UUID and name for you.
+Underplay fills in each display's UUID and name for you.
 
 </details>
 

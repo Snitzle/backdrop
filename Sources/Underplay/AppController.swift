@@ -62,9 +62,9 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
             } else {
                 let window = WallpaperWindow(screen: screen)
                 window.onOcclusionChange = { [weak self, weak window] in
-                    if let window, ProcessInfo.processInfo.environment["BACKDROP_DEBUG"] != nil {
+                    if let window, ProcessInfo.processInfo.environment["UNDERPLAY_DEBUG"] != nil {
                         let name = self?.config.displays[window.displayUUID]?.name ?? window.displayUUID
-                        fputs("[backdrop] \(Date().timeIntervalSince1970) occlusion \(name): visible=\(window.isShowing)\n", stderr)
+                        fputs("[underplay] \(Date().timeIntervalSince1970) occlusion \(name): visible=\(window.isShowing)\n", stderr)
                     }
                     self?.refreshPlayback()
                 }
@@ -118,11 +118,11 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let image = NSImage(systemSymbolName: symbol, accessibilityDescription: status)
         image?.isTemplate = true
         statusItem.button?.image = image
-        statusItem.button?.toolTip = "Backdrop: \(status)"
+        statusItem.button?.toolTip = "Underplay: \(status)"
         if status != lastStatus {
             lastStatus = status
             Log.app.info("\(status, privacy: .public)")
-            fputs("[backdrop] \(status)\n", stderr)
+            fputs("[underplay] \(status)\n", stderr)
         }
     }
 
@@ -186,7 +186,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(item("Show Config File", #selector(showConfig)))
         menu.addItem(item("Reload Config", #selector(reloadConfig)))
         menu.addItem(.separator())
-        menu.addItem(NSMenuItem(title: "Quit Backdrop", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
+        menu.addItem(NSMenuItem(title: "Quit Underplay", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
     }
 
     private func item(_ title: String, _ action: Selector, key: String = "") -> NSMenuItem {
@@ -238,7 +238,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         } catch {
             NSApp.activate(ignoringOtherApps: true)
             let alert = NSAlert(error: error)
-            alert.informativeText = "Open at Login only works when Backdrop runs from its .app bundle. \(error.localizedDescription)"
+            alert.informativeText = "Open at Login only works when Underplay runs from its .app bundle. \(error.localizedDescription)"
             alert.runModal()
         }
     }
